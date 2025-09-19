@@ -1,0 +1,802 @@
+<!DOCTYPE html><html lang="de"><head><meta name="x-poe-datastore-behavior" content="local_only"><meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://code.jquery.com https://unpkg.com https://d3js.org https://threejs.org https://cdn.plot.ly https://stackpath.bootstrapcdn.com https://maps.googleapis.com https://cdn.tailwindcss.com https://ajax.googleapis.com https://kit.fontawesome.com https://cdn.datatables.net https://maxcdn.bootstrapcdn.com https://code.highcharts.com https://tako-static-assets-production.s3.amazonaws.com https://www.youtube.com https://fonts.googleapis.com https://fonts.gstatic.com https://pfst.cf2.poecdn.net https://puc.poecdn.net https://i.imgur.com https://wikimedia.org https://*.icons8.com https://*.giphy.com https://picsum.photos https://images.unsplash.com; frame-src 'self' https://www.youtube.com https://trytako.com; child-src 'self'; manifest-src 'self'; worker-src 'self'; upgrade-insecure-requests; block-all-mixed-content;">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unregelmäßige Verben Trainer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .app-header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .app-header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .stats-bar {
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .mode-btn {
+            flex: 1;
+            min-width: 150px;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            background: white;
+            color: #667eea;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .mode-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .mode-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .game-area {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            min-height: 400px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .question-container {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .question {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .hint {
+            color: #999;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-width: 400px;
+            margin: 0 auto 30px;
+        }
+
+        .input-field {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 18px;
+            transition: border-color 0.3s;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .input-field.correct {
+            border-color: #4caf50;
+            background: #f1f8e9;
+        }
+
+        .input-field.incorrect {
+            border-color: #f44336;
+            background: #ffebee;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a67d8;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #666;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .btn-success {
+            background: #4caf50;
+            color: white;
+        }
+
+        .feedback {
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            text-align: center;
+            animation: slideIn 0.3s;
+        }
+
+        .feedback.correct {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border: 1px solid #4caf50;
+        }
+
+        .feedback.incorrect {
+            background: #ffebee;
+            color: #c62828;
+            border: 1px solid #f44336;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .verb-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            max-height: 500px;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .verb-card {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            transition: transform 0.2s;
+        }
+
+        .verb-card:hover {
+            transform: translateX(5px);
+            background: #efefef;
+        }
+
+        .verb-card h3 {
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .verb-forms {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4caf50, #8bc34a);
+            transition: width 0.3s;
+        }
+
+        .difficulty-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+
+        .difficulty-btn {
+            padding: 8px 16px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .difficulty-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        @media (max-width: 600px) {
+            .app-header h1 {
+                font-size: 1.8em;
+            }
+            
+            .mode-btn {
+                min-width: 100%;
+            }
+            
+            .verb-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+<script src="https://puc.poecdn.net/authenticated_preview_page/syncedState.bd4eeeb8e8e02052ee92.js"></script></head>
+<body>
+    <div class="container">
+        <div class="app-header">
+            <h1>🎯 Unregelmäßige Verben Trainer</h1>
+            <p>Lerne alle 95 unregelmäßigen Verben spielerisch!</p>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-value" id="correctCount">0</div>
+                <div class="stat-label">Richtig</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="totalCount">0</div>
+                <div class="stat-label">Gesamt</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="streakCount">0</div>
+                <div class="stat-label">Serie</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="masteredCount">0</div>
+                <div class="stat-label">Gemeistert</div>
+            </div>
+        </div>
+
+        <div class="mode-selector">
+            <button class="mode-btn active" onclick="setMode('practice')">📝 Übungsmodus</button>
+            <button class="mode-btn" onclick="setMode('test')">🎯 Testmodus</button>
+            <button class="mode-btn" onclick="setMode('list')">📚 Alle Verben</button>
+            <button class="mode-btn" onclick="setMode('game')">🎮 Spielmodus</button>
+        </div>
+
+        <div class="game-area" id="gameArea">
+            <!-- Content will be dynamically inserted here -->
+        </div>
+    </div>
+
+    <script>
+        const verbs = [
+            {infinitive: "be", past: "was/were", participle: "been", german: "sein"},
+            {infinitive: "beat", past: "beat", participle: "beaten", german: "schlagen; besiegen"},
+            {infinitive: "become", past: "became", participle: "become", german: "werden"},
+            {infinitive: "begin", past: "began", participle: "begun", german: "anfangen; beginnen"},
+            {infinitive: "bite", past: "bit", participle: "bitten", german: "beißen"},
+            {infinitive: "break", past: "broke", participle: "broken", german: "(zer)brechen; kaputtgehen"},
+            {infinitive: "bring", past: "brought", participle: "brought", german: "(mit)bringen"},
+            {infinitive: "build", past: "built", participle: "built", german: "bauen; aufbauen"},
+            {infinitive: "burn", past: "burnt/burned", participle: "burnt/burned", german: "(ver)brennen"},
+            {infinitive: "buy", past: "bought", participle: "bought", german: "kaufen"},
+            {infinitive: "catch", past: "caught", participle: "caught", german: "fangen"},
+            {infinitive: "choose", past: "chose", participle: "chosen", german: "auswählen"},
+            {infinitive: "come", past: "came", participle: "come", german: "kommen"},
+            {infinitive: "cost", past: "cost", participle: "cost", german: "kosten"},
+            {infinitive: "cut", past: "cut", participle: "cut", german: "schneiden"},
+            {infinitive: "do", past: "did", participle: "done", german: "machen; tun"},
+            {infinitive: "draw", past: "drew", participle: "drawn", german: "zeichnen"},
+            {infinitive: "dream", past: "dreamt/dreamed", participle: "dreamt/dreamed", german: "träumen"},
+            {infinitive: "drink", past: "drank", participle: "drunk", german: "trinken"},
+            {infinitive: "drive", past: "drove", participle: "driven", german: "fahren"},
+            {infinitive: "eat", past: "ate", participle: "eaten", german: "essen"},
+            {infinitive: "fall", past: "fell", participle: "fallen", german: "fallen"},
+            {infinitive: "feed", past: "fed", participle: "fed", german: "füttern; zu Essen geben"},
+            {infinitive: "feel", past: "felt", participle: "felt", german: "(sich) fühlen"},
+            {infinitive: "fight", past: "fought", participle: "fought", german: "(be)kämpfen; streiten"},
+            {infinitive: "find", past: "found", participle: "found", german: "finden"},
+            {infinitive: "fit", past: "fit/fitted", participle: "fit/fitted", german: "passen (zu)"},
+            {infinitive: "flee", past: "fled", participle: "fled", german: "fliehen, flüchten"},
+            {infinitive: "fly", past: "flew", participle: "flown", german: "fliegen"},
+            {infinitive: "forget", past: "forgot", participle: "forgotten", german: "vergessen"},
+            {infinitive: "freeze", past: "froze", participle: "frozen", german: "gefrieren, einfrieren"},
+            {infinitive: "get", past: "got", participle: "got/gotten", german: "erhalten, bekommen"},
+            {infinitive: "give", past: "gave", participle: "given", german: "geben"},
+            {infinitive: "go", past: "went", participle: "gone", german: "gehen; fahren; laufen"},
+            {infinitive: "grow", past: "grew", participle: "grown", german: "wachsen; anbauen; werden"},
+            {infinitive: "hang", past: "hung", participle: "hung", german: "(auf)hängen"},
+            {infinitive: "have", past: "had", participle: "had", german: "haben; essen"},
+            {infinitive: "hear", past: "heard", participle: "heard", german: "hören"},
+            {infinitive: "hide", past: "hid", participle: "hidden", german: "(sich) verstecken"},
+            {infinitive: "hit", past: "hit", participle: "hit", german: "schlagen; treffen"},
+            {infinitive: "hold", past: "held", participle: "held", german: "(fest)halten"},
+            {infinitive: "hurt", past: "hurt", participle: "hurt", german: "wehtun; verletzen"},
+            {infinitive: "keep", past: "kept", participle: "kept", german: "(be)halten; aufbewahren"},
+            {infinitive: "know", past: "knew", participle: "known", german: "wissen; kennen"},
+            {infinitive: "lay", past: "laid", participle: "laid", german: "legen; hinlegen"},
+            {infinitive: "lead", past: "led", participle: "led", german: "(an)führen, leiten"},
+            {infinitive: "learn", past: "learnt/learned", participle: "learnt/learned", german: "lernen"},
+            {infinitive: "leave", past: "left", participle: "left", german: "verlassen; abfahren"},
+            {infinitive: "let", past: "let", participle: "let", german: "lassen"},
+            {infinitive: "lie", past: "lay", participle: "lain", german: "liegen"},
+            {infinitive: "light", past: "lit", participle: "lit", german: "erhellen; anzünden"},
+            {infinitive: "lose", past: "lost", participle: "lost", german: "verlieren"},
+            {infinitive: "make", past: "made", participle: "made", german: "machen"},
+            {infinitive: "mean", past: "meant", participle: "meant", german: "bedeuten; meinen"},
+            {infinitive: "meet", past: "met", participle: "met", german: "(sich) treffen"},
+            {infinitive: "pay", past: "paid", participle: "paid", german: "(be)zahlen"},
+            {infinitive: "put", past: "put", participle: "put", german: "setzen, legen, stellen"},
+            {infinitive: "quit", past: "quit", participle: "quit", german: "aufhören (mit)"},
+            {infinitive: "read", past: "read", participle: "read", german: "lesen"},
+            {infinitive: "ride", past: "rode", participle: "ridden", german: "fahren; reiten"},
+            {infinitive: "ring", past: "rang", participle: "rung", german: "klingeln; läuten"},
+            {infinitive: "rise", past: "rose", participle: "risen", german: "(auf/an)steigen"},
+            {infinitive: "run", past: "ran", participle: "run", german: "laufen, rennen"},
+            {infinitive: "say", past: "said", participle: "said", german: "sagen"},
+            {infinitive: "see", past: "saw", participle: "seen", german: "sehen"},
+            {infinitive: "seek", past: "sought", participle: "sought", german: "suchen"},
+            {infinitive: "sell", past: "sold", participle: "sold", german: "verkaufen"},
+            {infinitive: "send", past: "sent", participle: "sent", german: "(zu)schicken"},
+            {infinitive: "set", past: "set", participle: "set", german: "(ein)stellen, (fest)setzen"},
+            {infinitive: "shake", past: "shook", participle: "shaken", german: "schütteln"},
+            {infinitive: "shine", past: "shone", participle: "shone", german: "scheinen, leuchten"},
+            {infinitive: "shoot", past: "shot", participle: "shot", german: "(er)schießen"},
+            {infinitive: "show", past: "showed", participle: "shown", german: "zeigen"},
+            {infinitive: "sing", past: "sang", participle: "sung", german: "singen"},
+            {infinitive: "sit", past: "sat", participle: "sat", german: "sitzen"},
+            {infinitive: "sleep", past: "slept", participle: "slept", german: "schlafen"},
+            {infinitive: "sneak", past: "snuck", participle: "snuck", german: "schleichen"},
+            {infinitive: "speak", past: "spoke", participle: "spoken", german: "sprechen, reden"},
+            {infinitive: "spell", past: "spelt/spelled", participle: "spelt/spelled", german: "buchstabieren"},
+            {infinitive: "spend", past: "spent", participle: "spent", german: "ausgeben; verbringen"},
+            {infinitive: "spread", past: "spread", participle: "spread", german: "(sich) verbreiten"},
+            {infinitive: "stand", past: "stood", participle: "stood", german: "stehen; ertragen"},
+            {infinitive: "steal", past: "stole", participle: "stolen", german: "stehlen, klauen"},
+            {infinitive: "stick", past: "stuck", participle: "stuck", german: "kleben"},
+            {infinitive: "stink", past: "stank/stunk", participle: "stunk", german: "stinken"},
+            {infinitive: "swim", past: "swam", participle: "swum", german: "schwimmen"},
+            {infinitive: "take", past: "took", participle: "taken", german: "(mit)nehmen; bringen"},
+            {infinitive: "teach", past: "taught", participle: "taught", german: "unterrichten"},
+            {infinitive: "tell", past: "told", participle: "told", german: "erzählen; sagen"},
+            {infinitive: "think", past: "thought", participle: "thought", german: "denken, glauben"},
+            {infinitive: "throw", past: "threw", participle: "thrown", german: "werfen"},
+            {infinitive: "understand", past: "understood", participle: "understood", german: "verstehen"},
+            {infinitive: "wear", past: "wore", participle: "worn", german: "tragen (Kleidung)"},
+            {infinitive: "win", past: "won", participle: "won", german: "gewinnen"},
+            {infinitive: "write", past: "wrote", participle: "written", german: "schreiben"}
+        ];
+
+        let currentMode = 'practice';
+        let currentVerb = null;
+        let stats = {
+            correct: 0,
+            total: 0,
+            streak: 0,
+            mastered: new Set()
+        };
+        let verbProgress = {};
+
+        // Initialize verb progress
+        verbs.forEach(v => {
+            verbProgress[v.infinitive] = {correct: 0, attempts: 0};
+        });
+
+        // Load saved progress
+        if (localStorage.getItem('verbStats')) {
+            stats = JSON.parse(localStorage.getItem('verbStats'));
+            stats.mastered = new Set(stats.mastered);
+        }
+        if (localStorage.getItem('verbProgress')) {
+            verbProgress = JSON.parse(localStorage.getItem('verbProgress'));
+        }
+
+        function saveProgress() {
+            localStorage.setItem('verbStats', JSON.stringify({
+                ...stats,
+                mastered: Array.from(stats.mastered)
+            }));
+            localStorage.setItem('verbProgress', JSON.stringify(verbProgress));
+        }
+
+        function updateStats() {
+            document.getElementById('correctCount').textContent = stats.correct;
+            document.getElementById('totalCount').textContent = stats.total;
+            document.getElementById('streakCount').textContent = stats.streak;
+            document.getElementById('masteredCount').textContent = stats.mastered.size;
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            const gameArea = document.getElementById('gameArea');
+            
+            switch(mode) {
+                case 'practice':
+                    startPracticeMode();
+                    break;
+                case 'test':
+                    startTestMode();
+                    break;
+                case 'list':
+                    showVerbList();
+                    break;
+                case 'game':
+                    startGameMode();
+                    break;
+            }
+        }
+
+        function getRandomVerb() {
+            // Prefer verbs that haven't been mastered yet
+            const unmasteredVerbs = verbs.filter(v => !stats.mastered.has(v.infinitive));
+            const pool = unmasteredVerbs.length > 0 ? unmasteredVerbs : verbs;
+            return pool[Math.floor(Math.random() * pool.length)];
+        }
+
+        function checkAnswer(input, correct) {
+            // Normalize answers for comparison
+            const normalize = (str) => str.toLowerCase().trim().replace(/\s+/g, ' ');
+            const inputNorm = normalize(input);
+            const correctOptions = correct.split('/').map(opt => normalize(opt));
+            
+            return correctOptions.some(opt => inputNorm === opt);
+        }
+
+        function startPracticeMode() {
+            currentVerb = getRandomVerb();
+            const gameArea = document.getElementById('gameArea');
+            
+            gameArea.innerHTML = `
+                <div class="question-container">
+                    <div class="question">Vervollständige die Formen von: <strong>${currentVerb.infinitive}</strong></div>
+                    <div class="hint">Bedeutung: ${currentVerb.german}</div>
+                </div>
+                <div class="input-group">
+                    <input type="text" class="input-field" id="infinitiveInput" placeholder="Infinitive" value="${currentVerb.infinitive}" readonly>
+                    <input type="text" class="input-field" id="pastInput" placeholder="Simple Past" onkeypress="if(event.key==='Enter') checkPracticeAnswer()">
+                    <input type="text" class="input-field" id="participleInput" placeholder="Past Participle" onkeypress="if(event.key==='Enter') checkPracticeAnswer()">
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="checkPracticeAnswer()">Prüfen</button>
+                    <button class="btn btn-secondary" onclick="showHint()">Tipp</button>
+                    <button class="btn btn-secondary" onclick="skipVerb()">Überspringen</button>
+                </div>
+                <div id="feedback"></div>
+            `;
+            
+            document.getElementById('pastInput').focus();
+        }
+
+        function checkPracticeAnswer() {
+            const pastInput = document.getElementById('pastInput').value;
+            const participleInput = document.getElementById('participleInput').value;
+            
+            const pastCorrect = checkAnswer(pastInput, currentVerb.past);
+            const participleCorrect = checkAnswer(participleInput, currentVerb.participle);
+            
+            document.getElementById('pastInput').className = 'input-field ' + (pastCorrect ? 'correct' : 'incorrect');
+            document.getElementById('participleInput').className = 'input-field ' + (participleCorrect ? 'correct' : 'incorrect');
+            
+            stats.total++;
+            verbProgress[currentVerb.infinitive].attempts++;
+            
+            if (pastCorrect && participleCorrect) {
+                stats.correct++;
+                stats.streak++;
+                verbProgress[currentVerb.infinitive].correct++;
+                
+                if (verbProgress[currentVerb.infinitive].correct >= 3) {
+                    stats.mastered.add(currentVerb.infinitive);
+                }
+                
+                document.getElementById('feedback').innerHTML = `
+                    <div class="feedback correct">
+                        🎉 Richtig! Sehr gut!
+                        ${stats.streak >= 3 ? `<br>Serie: ${stats.streak} richtige Antworten!` : ''}
+                    </div>
+                `;
+                
+                setTimeout(() => startPracticeMode(), 2000);
+            } else {
+                stats.streak = 0;
+                document.getElementById('feedback').innerHTML = `
+                    <div class="feedback incorrect">
+                        Nicht ganz richtig. Die korrekten Formen sind:<br>
+                        <strong>${currentVerb.infinitive} - ${currentVerb.past} - ${currentVerb.participle}</strong>
+                    </div>
+                `;
+                
+                setTimeout(() => startPracticeMode(), 3500);
+            }
+            
+            updateStats();
+            saveProgress();
+        }
+
+        function showHint() {
+            const feedback = document.getElementById('feedback');
+            const pastHint = currentVerb.past.substring(0, 2);
+            const participleHint = currentVerb.participle.substring(0, 2);
+            
+            feedback.innerHTML = `
+                <div class="feedback">
+                    💡 Tipp: Simple Past beginnt mit "${pastHint}...", Past Participle mit "${participleHint}..."
+                </div>
+            `;
+        }
+
+        function skipVerb() {
+            stats.streak = 0;
+            updateStats();
+            startPracticeMode();
+        }
+
+        function startTestMode() {
+            const gameArea = document.getElementById('gameArea');
+            const testVerbs = [...verbs].sort(() => Math.random() - 0.5).slice(0, 10);
+            
+            gameArea.innerHTML = `
+                <h2>Testmodus - 10 Verben</h2>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: 0%"></div>
+                </div>
+                <div id="testQuestions"></div>
+                <div class="button-group">
+                    <button class="btn btn-success" onclick="submitTest()">Test abgeben</button>
+                </div>
+            `;
+            
+            const questionsHtml = testVerbs.map((verb, index) => `
+                <div class="test-question" style="margin-bottom: 25px; padding: 15px; background: #f9f9f9; border-radius: 8px;">
+                    <p style="font-weight: bold; margin-bottom: 10px;">${index + 1}. ${verb.infinitive} (${verb.german})</p>
+                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                        <input type="text" class="input-field" style="flex: 1; min-width: 150px;" 
+                               data-verb="${verb.infinitive}" data-type="past" placeholder="Simple Past">
+                        <input type="text" class="input-field" style="flex: 1; min-width: 150px;" 
+                               data-verb="${verb.infinitive}" data-type="participle" placeholder="Past Participle">
+                    </div>
+                </div>
+            `).join('');
+            
+            document.getElementById('testQuestions').innerHTML = questionsHtml;
+            window.testVerbs = testVerbs;
+        }
+
+        function submitTest() {
+            let correct = 0;
+            const total = window.testVerbs.length * 2;
+            
+            window.testVerbs.forEach(verb => {
+                const pastInput = document.querySelector(`input[data-verb="${verb.infinitive}"][data-type="past"]`);
+                const participleInput = document.querySelector(`input[data-verb="${verb.infinitive}"][data-type="participle"]`);
+                
+                if (checkAnswer(pastInput.value, verb.past)) {
+                    pastInput.classList.add('correct');
+                    correct++;
+                } else {
+                    pastInput.classList.add('incorrect');
+                    pastInput.placeholder = verb.past;
+                }
+                
+                if (checkAnswer(participleInput.value, verb.participle)) {
+                    participleInput.classList.add('correct');
+                    correct++;
+                } else {
+                    participleInput.classList.add('incorrect');
+                    participleInput.placeholder = verb.participle;
+                }
+            });
+            
+            const percentage = Math.round((correct / total) * 100);
+            const progressFill = document.querySelector('.progress-fill');
+            progressFill.style.width = percentage + '%';
+            
+            const feedback = percentage >= 80 ? 
+                `🏆 Ausgezeichnet! ${percentage}% richtig!` :
+                percentage >= 60 ? 
+                `👍 Gut gemacht! ${percentage}% richtig!` :
+                `💪 Weiter üben! ${percentage}% richtig!`;
+            
+            document.getElementById('testQuestions').innerHTML += `
+                <div class="feedback ${percentage >= 60 ? 'correct' : 'incorrect'}">
+                    ${feedback}<br>
+                    ${correct} von ${total} Antworten richtig
+                </div>
+            `;
+        }
+
+        function showVerbList() {
+            const gameArea = document.getElementById('gameArea');
+            
+            const verbCards = verbs.map(verb => {
+                const progress = verbProgress[verb.infinitive];
+                const masteredIcon = stats.mastered.has(verb.infinitive) ? '⭐' : '';
+                
+                return `
+                    <div class="verb-card">
+                        <h3>${masteredIcon} ${verb.infinitive}</h3>
+                        <div class="verb-forms">
+                            <strong>Simple Past:</strong> ${verb.past}<br>
+                            <strong>Past Participle:</strong> ${verb.participle}<br>
+                            <strong>Deutsch:</strong> ${verb.german}<br>
+                            <small>Fortschritt: ${progress.correct}/${progress.attempts} richtig</small>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            
+            gameArea.innerHTML = `
+                <h2>Alle ${verbs.length} unregelmäßigen Verben</h2>
+                <p style="margin-bottom: 20px;">⭐ = Gemeistert (3x richtig beantwortet)</p>
+                <div class="verb-list">
+                    ${verbCards}
+                </div>
+            `;
+        }
+
+        function startGameMode() {
+            const gameArea = document.getElementById('gameArea');
+            let score = 0;
+            let timeLeft = 60;
+            let gameActive = false;
+            
+            gameArea.innerHTML = `
+                <h2>⏱️ Zeit-Challenge!</h2>
+                <p>Wie viele Verben schaffst du in 60 Sekunden?</p>
+                <div style="display: flex; justify-content: space-between; margin: 20px 0;">
+                    <div>Zeit: <span id="timer">60</span>s</div>
+                    <div>Punkte: <span id="gameScore">0</span></div>
+                </div>
+                <div id="gameContent">
+                    <button class="btn btn-primary" onclick="startTimeChallenge()">Start!</button>
+                </div>
+            `;
+        }
+
+        function startTimeChallenge() {
+            let score = 0;
+            let timeLeft = 60;
+            const timer = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').textContent = timeLeft;
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    endTimeChallenge(score);
+                }
+            }, 1000);
+            
+            window.currentTimer = timer;
+            nextGameQuestion(score);
+        }
+
+        function nextGameQuestion(score) {
+            const verb = getRandomVerb();
+            const questionType = Math.random() < 0.5 ? 'past' : 'participle';
+            
+            document.getElementById('gameContent').innerHTML = `
+                <div class="question">
+                    <p>${verb.infinitive} → ${questionType === 'past' ? 'Simple Past' : 'Past Participle'}?</p>
+                    <p style="font-size: 14px; color: #666;">(${verb.german})</p>
+                </div>
+                <input type="text" class="input-field" id="gameInput" 
+                       onkeypress="if(event.key==='Enter') checkGameAnswer('${verb.infinitive}', '${questionType}', ${score})"
+                       style="margin: 20px auto; display: block;">
+                <button class="btn btn-primary" onclick="checkGameAnswer('${verb.infinitive}', '${questionType}', ${score})">Prüfen</button>
+            `;
+            
+            document.getElementById('gameInput').focus();
+            window.currentGameVerb = verb;
+        }
+
+        function checkGameAnswer(infinitive, type, score) {
+            const input = document.getElementById('gameInput').value;
+            const correct = type === 'past' ? window.currentGameVerb.past : window.currentGameVerb.participle;
+            
+            if (checkAnswer(input, correct)) {
+                score += 10;
+                document.getElementById('gameScore').textContent = score;
+                nextGameQuestion(score);
+            } else {
+                document.getElementById('gameInput').classList.add('incorrect');
+                setTimeout(() => nextGameQuestion(score), 1000);
+            }
+        }
+
+        function endTimeChallenge(finalScore) {
+            clearInterval(window.currentTimer);
+            document.getElementById('gameContent').innerHTML = `
+                <div class="feedback correct">
+                    <h3>Zeit abgelaufen!</h3>
+                    <p>Deine Punktzahl: ${finalScore}</p>
+                    <p>${finalScore >= 100 ? '🏆 Fantastisch!' : finalScore >= 50 ? '👍 Gut gemacht!' : '💪 Weiter üben!'}</p>
+                    <button class="btn btn-primary" onclick="startGameMode()">Nochmal spielen</button>
+                </div>
+            `;
+        }
+
+        // Initialize
+        updateStats();
+        startPracticeMode();
+    </script>
+
+
+</body></html>
